@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - TruthGuard AI{% endblock %}
+{% block header_title %}Administrator Control & User Management{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card card-glass p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-secondary small fw-semibold">Registered Users</span>
+                    <h3 class="fw-bold mt-1 mb-0">{{ total_users }}</h3>
+                </div>
+                <div class="stat-icon bg-info bg-opacity-25 text-info">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-glass p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-secondary small fw-semibold">Global Predictions</span>
+                    <h3 class="fw-bold mt-1 mb-0">{{ total_preds }}</h3>
+                </div>
+                <div class="stat-icon bg-success bg-opacity-25 text-success">
+                    <i class="fas fa-database"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-glass p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-secondary small fw-semibold">Active Models</span>
+                    <h3 class="fw-bold mt-1 mb-0">4 Evaluated</h3>
+                </div>
+                <div class="stat-icon bg-warning bg-opacity-25 text-warning">
+                    <i class="fas fa-brain"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Management Section -->
+<div class="card card-glass p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="fas fa-users-gear me-2 text-indigo"></i>System User Accounts</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 text-light">
+            <thead>
+                <tr class="text-secondary" style="border-color: var(--border-color);">
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr style="border-color: var(--border-color);">
+                    <td class="text-secondary font-monospace">#{{ u['id'] }}</td>
+                    <td><strong>{{ u['username'] }}</strong></td>
+                    <td class="text-secondary">{{ u['email'] }}</td>
+                    <td>
+                        {% if u['role'] == 'admin' %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-user-shield me-1"></i> Admin</span>
+                        {% else %}
+                            <span class="badge bg-secondary"><i class="fas fa-user me-1"></i> User</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-secondary small">{{ u['created_at'][:10] }}</td>
+                    <td class="text-end">
+                        {% if u['id'] != session.get('user_id') %}
+                        <form method="POST" action="{{ url_for('toggle_role', uid=u['id']) }}" class="d-inline me-1">
+                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Toggle Admin Role">
+                                <i class="fas fa-shield"></i> Toggle Role
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('delete_user', uid=u['id']) }}" class="d-inline" onsubmit="return confirm('Permanently delete user {{ u['username'] }}?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete User">
+                                <i class="fas fa-user-xmark"></i> Delete
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="badge bg-dark text-secondary">Current Account</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- System Audit Logs Section -->
+<div class="card card-glass p-4">
+    <h5 class="fw-bold mb-3"><i class="fas fa-clipboard-list me-2 text-info"></i>System Audit Trail</h5>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0 text-light" style="font-size: 0.88rem;">
+            <thead>
+                <tr class="text-secondary" style="border-color: var(--border-color);">
+                    <th>Log ID</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for act in activities %}
+                <tr style="border-color: var(--border-color);">
+                    <td class="text-secondary font-monospace">#{{ act['id'] }}</td>
+                    <td><span class="badge bg-dark text-light">{{ act['username'] }}</span></td>
+                    <td class="fw-semibold text-info">{{ act['action'] }}</td>
+                    <td class="text-secondary">{{ act['details'] }}</td>
+                    <td class="text-secondary small">{{ act['created_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

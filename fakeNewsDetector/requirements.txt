@@ -1,0 +1,13 @@
+flask
+scikit-learn
+pandas
+numpy
+nltk
+joblib
+werkzeug
+matplotlib
+seaborn
+Pillow
+google-genai
+opencv-python-headless
+python-dotenv
