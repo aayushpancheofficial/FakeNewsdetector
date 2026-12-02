@@ -1,7 +1,5 @@
 # FakeNewsdetector
-<p align="center">
-  <img src="YOUR_BANNER_IMAGE_URL_HERE" alt="Fake News Detector Banner" width="650" />
-</p>
+
 
 # 📰 Fake News Detector
 
